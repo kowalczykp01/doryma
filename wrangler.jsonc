@@ -1,0 +1,9 @@
+// Cloudflare Workers with static assets only: serves the Vite build, no server code (ADR 0007).
+{
+  "name": "doryma",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

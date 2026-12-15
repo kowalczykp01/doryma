@@ -30,7 +30,7 @@ The app runs at http://localhost:5173.
 
 ## Deployment
 
-Cloudflare Pages, built from `main`: build command `npm run build`, output directory `dist`. The Node version comes from `.nvmrc`.
+Cloudflare Workers with static assets, built from `main` by Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy` (config in `wrangler.jsonc`). The Node version comes from `.nvmrc`.
 
 ## Documentation (Polish)
 

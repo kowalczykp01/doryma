@@ -11,7 +11,7 @@ DoRyma to statyczna aplikacja React (PWA) działająca w całości w przeglądar
 | UI | React 19, TypeScript (strict, `noUncheckedIndexedAccess`) |
 | Build | Vite 6, `vite-plugin-pwa` (service worker `autoUpdate`, manifest) |
 | Testy | Vitest 3 (środowisko `node`) |
-| Hosting | statyczny (docelowo Cloudflare Pages) |
+| Hosting | Cloudflare Workers, same pliki statyczne (`wrangler.jsonc`, ADR 0007) |
 
 Nowa zależność runtime wymaga ADR.
 
