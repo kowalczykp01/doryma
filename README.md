@@ -12,7 +12,7 @@ The user interface and the project documentation in `docs/` are in Polish.
 
 ## Getting started
 
-Requires Node.js 20+.
+Requires Node.js 22 (see `.nvmrc`).
 
 ```bash
 npm ci
@@ -30,7 +30,7 @@ The app runs at http://localhost:5173.
 
 ## Deployment
 
-Static hosting of the `dist/` folder (e.g. Cloudflare Pages): build command `npm run build`, output directory `dist`.
+Cloudflare Pages, built from `main`: build command `npm run build`, output directory `dist`. The Node version comes from `.nvmrc`.
 
 ## Documentation (Polish)
 
