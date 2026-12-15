@@ -87,7 +87,7 @@ export function VerseEditor({ verses, onChange }: Props) {
               }}
               value={verse}
               aria-label={`Wers ${i + 1}`}
-              placeholder={i === 0 ? 'Wpisz pierwszy wers i naciśnij Enter…' : ''}
+              placeholder={i === 0 ? 'Wpisz pierwszy wers…' : ''}
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => update(verses.map((v, k) => (k === i ? e.target.value : v)))}

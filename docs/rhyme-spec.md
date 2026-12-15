@@ -108,7 +108,9 @@ Po luce rym musi wrócić na sylabę akcentowaną: po luce jednosylabowej co naj
 | jeden kończy wers, drugi zaczyna następny | ≥ 2 sylaby (✅ `ekipa ~ Wezwij nas`) |
 | gdzie indziej | ≥ 2 sylaby, **co najmniej jedna para akcentowanych sylab na tej samej pozycji i żadnej pozycji akcentowanej tylko po jednej stronie**; przy 2 sylabach dodatkowo ta sama koda ostatniej sylaby i brak znaku interpunkcyjnego w żadnym z ciągów |
 
+Wyraz jednosylabowy (nie klityka) tuż przed sylabą akcentowaną traci akcent w mowie („też KI-pi”, „zwierz DZI-ki”), więc w takim miejscu nie liczy się jako niezgodność.
 ✅ `mojej głowie ~ twojej mowie`, `ciel w kredki Ci ~ cie biednym i`, `ziomki ~ wrotki`, `mamy ~ a my` (akcenty na tych samych miejscach).
+✅ `befsztyki ~ też kipi` („też” przed „KI-pi” nie łamie rytmu).
 ❌ `a znasz moje ~ kajdan z logiem` (`znasz` i `kaj` akcentowane tylko po jednej stronie), `jest, że ~ siebie` (przecinek), `się nie ~ …` (brak akcentu), `mi ~ cho`.
 ❌ `Niby ~ li wy`: `Ni` akcentowane, `li` nie; zamiast tego `Niby ~ (dzwo)nili`. Zmiana względem wcześniejszego przykładu, Q-13.
 
@@ -139,6 +141,7 @@ Analizator znajduje wszystkich kandydatów, ocenia ich i przyjmuje zachłannie o
 | oba ciągi w jednym wersie | −0,5 |
 | różne wersy: podobne miejsce w wersie | do +0,75 (W-02) |
 | różne wersy: odległość | −0,1 za każdy wers odstępu (w obrębie czwórki i jej styku, R-02) |
+| rym przewodni czwórki (W-06) | +3 |
 
 Wartości są strojone na przykładach z testów. Zmiana wartości to zmiana tej specyfikacji.
 
@@ -150,6 +153,14 @@ Wartości są strojone na przykładach z testów. Zmiana wartości to zmiana tej
 
 **W-04 Grupy się nie scalają** (obowiązuje). Dwie już utworzone grupy nigdy nie są łączone, nawet jeśli nowy kandydat łączy ich ciągi. Inaczej różne samogłoski trafiałyby do jednej grupy.
 ❌ `parę ~ mamy` w jednej grupie.
+
+**W-05 Końcówki nie doklejają się do rymu wielokrotnego** (obowiązuje). W rymie z co najmniej dwoma fragmentami kolorowymi (K-01) wystąpienie w środku lub na początku wersu, które pokrywa tylko **ostatni** fragment rymu, to sama zgodna końcówka i wypada z grupy. Zostaje, gdy kończy wers albo gdy powtarza fragment wewnętrzny rymu (echo).
+❌ `muzycy`, `Rybi` w rymie `też kipi ~ weź piki ~ jest nikim ~ zwierz dziki` (pasują tylko do `i-i`).
+✅ `plotki` w rymie `ziomki mamy swój ~ wrotki, a my susz` (echo fragmentu `o-i`), `zeszycie ~ zachwycie` w demo.
+
+**W-06 Rym przewodni czwórki** (obowiązuje). Wzór samogłosek (co najmniej 3 sylaby), który kończy najwięcej wersów czwórki (co najmniej dwa), to jej rym przewodni. Kandydat o dokładnie tym wzorze dostaje premię (W-01), także w środku wersu. Dłuższy kandydat, który kończy się rymem przewodnim i nie ma luki, też dostaje premię. Kandydat z luką jej nie dostaje, więc wygrywa z nim sam rym przewodni.
+✅ `bef|sztyki ~ też kipi ~ weź piki ~ jest nikim ~ zwierz dziki` (wzór `e | i-i` na końcach wszystkich czterech wersów).
+✅ `cztery miesiące ~ nie widzę, słońce` (dłuższy rym kończący się wzorem przewodnim `e-o-e` zostaje w całości).
 
 ## 5. Kolorowanie
 

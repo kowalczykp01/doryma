@@ -215,6 +215,24 @@ describe('analyze', () => {
     expect(end?.occurrences.map((o) => o.text)).toEqual(['zyce', 'życie', 'szyję', 'drwiłem']);
   });
 
+  it('R-05, W-05, W-06: promotes the leading end rhyme inside verses and drops lone endings', () => {
+    const { verses, groups } = analyze([
+      'Na kolację mamy befsztyki, w garnku też kipi',
+      'Przy stole siedzą muzycy, ktoś woła weź piki',
+      'Jeden przegrał swoje auto, teraz jest nikim',
+      'Rybi wzrok ma, a w oczach ten zwierz dziki',
+    ]);
+    const colorOf = (verse: number, text: string) => verses[verse]!.segments.find((s) => s.text === text)?.color;
+    // "bef-szty-ki" has the same e | i-i pattern as the verse endings, so it joins them chunk by chunk.
+    expect(colorOf(0, 'bef')).toBe(colorOf(0, 'też'));
+    expect(colorOf(0, 'sztyki')).toBe(colorOf(0, 'kipi'));
+    const leading = groups.find((g) => g.occurrences.some((o) => o.text === 'też kipi'));
+    expect(leading?.occurrences.map((o) => o.text)).toEqual(['befsztyki', 'też kipi', 'weź piki', 'jest nikim', 'zwierz dziki']);
+    // "muzycy" and "Rybi" only share the last chunk (i-i) and are not at the end of a verse.
+    expect(verses[1]!.segments.find((s) => s.text.includes('zycy'))?.color).toBeUndefined();
+    expect(verses[3]!.segments.find((s) => s.text.startsWith('Rybi'))?.color).toBeUndefined();
+  });
+
   it('R-08: ends a verse before a closing adlib in parentheses', () => {
     const { verses } = analyze([
       'I czemu czuję spokój tylko wtedy, kiedy mówisz, że kochasz? (Wiem czemu)',

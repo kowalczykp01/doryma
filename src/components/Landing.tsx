@@ -3,11 +3,14 @@ import { analyze, type AnalyzedVerse } from '../rhyme/analyze';
 import { RhymeView } from './RhymeView';
 import { paletteColor } from './palette';
 
+/** A short quote from the song the name comes from; shown with its source only when filled in. */
+const QUOTE = '(…) tu chodzi o flow i o to by było do ryma (…)';
+
 const DEMO = [
-  'Nocą to miasto zasypia jak dziecko',
-  'Ja piszę te wersy i płynę tak lekko',
-  'W mojej głowie bity, w twojej mowie strach',
-  'Wszystko co miałem zostawiłem na schodach',
+  'Zielona żaba w oknie lubi',
+  'Szeroka lampa w drodze, kubki',
+  'Wesoła mapa, morze, buty',
+  'Melodia, kasa, dobre ruchy',
 ];
 
 const STEPS = [
@@ -34,7 +37,10 @@ const FEATURES = [
     title: 'Podpowiedzi',
     text: 'Ostrzeżenie, gdy tekst nie wygląda na polski, i lista wyrazów, których wymowę warto sprawdzić.',
   },
-  { title: 'Prywatnie i offline', text: 'Działa w przeglądarce, bez konta. Możesz zainstalować ją na telefonie.' },
+  {
+    title: 'Prywatnie i offline',
+    text: 'Analiza działa w Twojej przeglądarce: tekst nie trafia na żaden serwer, a szkic zostaje tylko na tym urządzeniu. Bez konta, działa też offline.',
+  },
 ];
 
 const MULTIPLICITY = [
@@ -142,6 +148,21 @@ export function Landing({ onStart }: { onStart: () => void }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="section name" aria-labelledby="name">
+        <h2 id="name">Skąd nazwa?</h2>
+        {QUOTE && (
+          <figure className="quote">
+            <blockquote>
+              <p>{QUOTE}</p>
+            </blockquote>
+            <figcaption>
+              Dwa Sławy, <cite>„Do ryma”</cite>
+            </figcaption>
+          </figure>
+        )}
+        <p>Nazwa to ukłon w stronę numeru „Do ryma” Dwóch Sławów.</p>
       </section>
 
       <section className="closing">

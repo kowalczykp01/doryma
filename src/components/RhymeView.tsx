@@ -60,6 +60,7 @@ interface Props {
 /** Colors the verses one after another; each rhyme chunk fades in shortly after the previous one. */
 export function RhymeView({ analysis, legend = true, onPronounce }: Props) {
   const verseDelay = Math.min(VERSE_DELAY_MS, TOTAL_DELAY_MS / Math.max(1, analysis.verses.length));
+  const showLegend = legend && analysis.groups.length > 0;
   const [editing, setEditing] = useState<Editing | null>(null);
   // After an edit the text is already shown, so changed verses must not wait for the opening animation again.
   const [settled, setSettled] = useState(false);
@@ -79,7 +80,7 @@ export function RhymeView({ analysis, legend = true, onPronounce }: Props) {
   };
 
   return (
-    <div className={settled ? 'result settled' : 'result'}>
+    <div className={['result', settled && 'settled', showLegend && 'with-legend'].filter(Boolean).join(' ')}>
       <div className="lyrics">
         {analysis.verses.map((verse, v) => {
           if (verse.text.trim() === '') return <div key={v} className="stanza-break" aria-hidden="true" />;
@@ -156,7 +157,7 @@ export function RhymeView({ analysis, legend = true, onPronounce }: Props) {
         })}
       </div>
 
-      {legend && analysis.groups.length > 0 && (
+      {showLegend && (
         <section className="legend" aria-label="Znalezione rymy">
           <h2>Rymy</h2>
           <ul>

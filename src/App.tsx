@@ -4,14 +4,23 @@ import { VerseEditor } from './components/VerseEditor';
 import { RhymeView } from './components/RhymeView';
 import { TextNotices } from './components/TextNotices';
 import { Landing } from './components/Landing';
+import { Privacy } from './components/Privacy';
+import { TopBar } from './components/TopBar';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { checkText } from './rhyme/language';
 import { addPronunciation, type Reading } from './rhyme/pronunciation';
 
 const STORAGE_KEY = 'doryma.verses';
 const APP_HASH = '#/app';
 
-type Route = 'landing' | 'app';
-const currentRoute = (): Route => (window.location.hash.startsWith(APP_HASH) ? 'app' : 'landing');
+const PRIVACY_HASH = '#/prywatnosc';
+
+type Route = 'landing' | 'app' | 'privacy';
+const currentRoute = (): Route => {
+  const hash = window.location.hash;
+  if (hash.startsWith(APP_HASH)) return 'app';
+  return hash.startsWith(PRIVACY_HASH) ? 'privacy' : 'landing';
+};
 
 const SAMPLE = [
   'Nocą to miasto zasypia jak dziecko',
@@ -35,8 +44,7 @@ function loadVerses(): string[] {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as unknown;
     if (Array.isArray(saved) && saved.length > 0 && saved.every((v) => typeof v === 'string')) return saved;
-  } catch {
-  }
+  } catch {}
   return [''];
 }
 
@@ -46,6 +54,7 @@ export function App() {
   const [mode, setMode] = useState<'edit' | 'paste' | 'view'>('edit');
   const [pasted, setPasted] = useState('');
   const [run, setRun] = useState(0);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   // A whole song takes a moment to analyze, so it runs only when the rhymes are shown, not on every keystroke.
   const analysis = useMemo(() => (mode === 'view' ? analyze(verses) : null), [mode, verses]);
   const check = useMemo(() => (mode === 'view' ? checkText(verses) : null), [mode, verses]);
@@ -89,7 +98,7 @@ export function App() {
     setMode('view');
   };
 
-  if (route === 'landing') {
+  if (route !== 'app') {
     return (
       <div className="app">
         <header className="top top-landing">
@@ -100,91 +109,115 @@ export function App() {
             Otwórz aplikację
           </button>
         </header>
-        <main>
-          <Landing onStart={openApp} />
-        </main>
+        <main>{route === 'privacy' ? <Privacy /> : <Landing onStart={openApp} />}</main>
+        <footer className="site-footer">
+          <a href={PRIVACY_HASH}>Prywatność</a>
+        </footer>
       </div>
     );
   }
 
   return (
-    <div className="app">
-      <header className="top">
-        <h1>
-          <a className="logo" href="#/" aria-label="DoRyma, strona główna">
-            Do<span>Ryma</span>
-          </a>
-        </h1>
-        <p className="tagline">Kolorowanie rymów wielokrotnych w tekstach rapowych</p>
-      </header>
-
-      <main>
-        {mode === 'paste' && (
-          <section className="paste" aria-label="Wklej tekst">
-            <label htmlFor="paste-text" className="hint">
-              Wklej cały tekst: każda linia to jeden wers, pusta linia oddziela zwrotki.
-            </label>
-            <textarea
-              id="paste-text"
-              value={pasted}
-              onChange={(e) => setPasted(e.target.value)}
-              spellCheck={false}
-              autoFocus
-            />
-            <div className="paste-actions">
-              <button type="button" className="ghost" onClick={() => setMode('edit')}>
-                Anuluj
-              </button>
-              <button type="button" className="primary" onClick={applyPaste} disabled={pasted.trim() === ''}>
-                Podziel na wersy
-              </button>
+    <>
+      <TopBar
+        action={
+          mode === 'edit'
+            ? { label: 'Wklej tekst', onSelect: openPaste }
+            : mode === 'view'
+              ? { label: 'Edytuj', onSelect: () => setMode('edit') }
+              : undefined
+        }
+        menu={
+          mode === 'edit'
+            ? [
+                { label: 'Wstaw przykład', onSelect: () => setVerses(SAMPLE) },
+                {
+                  label: 'Wyczyść tekst…',
+                  onSelect: () => setConfirmingClear(true),
+                  disabled: !hasText,
+                },
+              ]
+            : []
+        }
+      />
+      <div className="app">
+        <main>
+          {mode === 'paste' && (
+            <section className="paste" aria-label="Wklej tekst">
+              <label htmlFor="paste-text" className="hint">
+                Wklej cały tekst: każda linia to jeden wers, pusta linia oddziela zwrotki.
+              </label>
+              <textarea
+                id="paste-text"
+                value={pasted}
+                onChange={(e) => setPasted(e.target.value)}
+                spellCheck={false}
+                autoFocus
+              />
+              <div className="paste-actions">
+                <button type="button" className="ghost" onClick={() => setMode('edit')}>
+                  Anuluj
+                </button>
+                <button type="button" className="primary" onClick={applyPaste} disabled={pasted.trim() === ''}>
+                  Podziel na wersy
+                </button>
+              </div>
+            </section>
+          )}
+          {mode === 'edit' && (
+            <div className="edit-layout">
+              <VerseEditor verses={verses} onChange={setVerses} />
+              <ul className="hint tips">
+                <li>
+                  <strong>Enter</strong> zaczyna nowy wers, pusty wers oddziela zwrotki.
+                </li>
+                <li>Rymów szukamy w czwórkach wersów i na ich styku.</li>
+                <li>
+                  Wymowę wpisz w gwiazdkach po wyrazach: <code>power point *pałer pojnt*</code>. Gwiazdki zastępują tyle
+                  poprzednich wyrazów, ile same zawierają.
+                </li>
+                <li>
+                  Liczby czytamy automatycznie. Inną wymowę dopisz za liczbą: <code>w 2005 *dwa tysiące piątym*</code>.
+                </li>
+                <li className="privacy-note">
+                  Tekst analizujemy w Twojej przeglądarce. Nie wysyłamy go nigdzie, a szkic zapisuje się tylko na tym
+                  urządzeniu. <a href={PRIVACY_HASH}>Więcej o prywatności</a>
+                </li>
+              </ul>
             </div>
-          </section>
-        )}
-        {mode === 'edit' && (
-          <>
-            <div className="toolbar">
-              <button type="button" className="ghost" onClick={openPaste}>
-                Wklej tekst
-              </button>
-              <button type="button" className="ghost" onClick={() => setVerses(SAMPLE)}>
-                Wstaw przykład
-              </button>
-              <button type="button" className="ghost" onClick={() => setVerses([''])} disabled={!hasText}>
-                Wyczyść
-              </button>
-            </div>
-            <VerseEditor verses={verses} onChange={setVerses} />
-            <p className="hint">
-              Enter = nowy wers, pusty wers oddziela zwrotki. Rymów szukamy w czwórkach wersów i na ich styku.
-              <br />
-              Wymowę wpisz w gwiazdkach po wyrazach: <code>power point *pałer pojnt*</code>. Gwiazdki zastępują tyle
-              poprzednich wyrazów, ile same zawierają. Liczby czytamy automatycznie; inną wymowę dopisz za liczbą:{' '}
-              <code>w 2005 *dwa tysiące piątym*</code>.
-            </p>
-          </>
-        )}
-        {mode === 'view' && check && <TextNotices check={check} />}
-        {mode === 'view' && analysis && <RhymeView key={run} analysis={analysis} onPronounce={pronounce} />}
-      </main>
+          )}
+          {mode === 'view' && check && <TextNotices check={check} />}
+          {mode === 'view' && analysis && <RhymeView key={run} analysis={analysis} onPronounce={pronounce} />}
+        </main>
 
-      <footer className="actions">
-        {mode === 'edit' && (
-          <button type="button" className="primary" onClick={showRhymes} disabled={!hasText}>
-            Pokoloruj rymy
-          </button>
+        {confirmingClear && (
+          <ConfirmDialog
+            title="Wyczyścić cały tekst?"
+            text="Usuniesz wszystkie wersy. Tej operacji nie da się cofnąć."
+            confirmLabel="Wyczyść"
+            onCancel={() => setConfirmingClear(false)}
+            onConfirm={() => {
+              setVerses(['']);
+              setConfirmingClear(false);
+            }}
+          />
         )}
-        {mode === 'view' && (
-          <>
-            <button type="button" className="ghost" onClick={() => setMode('edit')}>
-              Edytuj tekst
+
+        <footer className="actions">
+          {mode === 'edit' && (
+            <button type="button" className="primary" onClick={showRhymes} disabled={!hasText}>
+              Pokoloruj rymy
             </button>
-            <button type="button" className="primary" onClick={() => setRun((r) => r + 1)}>
-              Odtwórz animację
-            </button>
-          </>
-        )}
-      </footer>
-    </div>
+          )}
+          {mode === 'view' && (
+            <>
+              <button type="button" className="primary" onClick={() => setRun((r) => r + 1)}>
+                Odtwórz animację
+              </button>
+            </>
+          )}
+        </footer>
+      </div>
+    </>
   );
 }

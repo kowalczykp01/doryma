@@ -183,17 +183,50 @@ const VERSE_START_BONUS = 1.5;
 const WORD_START_BONUS = 0.5;
 const INSIDE_WORD_PENALTY = 0.25;
 
+/** W-06: the quatrain's leading rhyme also counts inside verses ("bef-szty-ki" ~ "też ki-pi" ~ "weź pi-ki"). */
+const LEADING_RHYME_BONUS = 3;
+const MIN_LEADING_RHYME = 3;
+
+const patternOf = (sylls: Syllable[], items: Item[]) =>
+  [...items].reverse().map((item) => rhymeClass(sylls[item.index]!.vowel)).join('-');
+
+/** W-06: the vowel patterns of at least three syllables that end the most verses of a quatrain (at least two). */
+function leadingRhymes(block: BlockVerse[]): Map<number, Set<string>> {
+  const verses = new Map<string, Set<number>>();
+  for (const v of block) {
+    const vowels = v.sylls.slice(0, v.end + 1).map((s) => rhymeClass(s.vowel));
+    for (let length = MIN_LEADING_RHYME; length <= vowels.length; length++) {
+      const key = `${v.quatrain}:${vowels.slice(-length).join('-')}`;
+      verses.set(key, (verses.get(key) ?? new Set()).add(v.verse));
+    }
+  }
+  const most = new Map<number, number>();
+  for (const [key, found] of verses) {
+    const quatrain = Number(key.split(':')[0]);
+    most.set(quatrain, Math.max(most.get(quatrain) ?? 0, found.size));
+  }
+  const leading = new Map<number, Set<string>>();
+  for (const [key, found] of verses) {
+    const [quatrain, pattern] = key.split(':') as [string, string];
+    if (found.size < 2 || found.size < most.get(Number(quatrain))!) continue;
+    leading.set(Number(quatrain), (leading.get(Number(quatrain)) ?? new Set()).add(pattern));
+  }
+  return leading;
+}
+
 /**
  * A rhyme is a run of syllables whose vowels match another run anywhere in the text; the further apart
  * the verses, the weaker the candidate. A run may end inside a word only if the other is a whole word ("li wy" ~ "Niby").
  */
 function findCandidates(block: BlockVerse[]): Candidate[] {
   const candidates: Candidate[] = [];
+  const leading = leadingRhymes(block);
   for (let i = 0; i < block.length; i++) {
     for (let j = i; j < block.length; j++) {
       const A = block[i]!;
       const B = block[j]!;
       if (!canRhyme(A, B)) continue;
+      const leadingHere = new Set([...(leading.get(A.quatrain) ?? []), ...(leading.get(B.quatrain) ?? [])]);
       for (const p of A.sylls) {
         for (const q of B.sylls) {
           if (i === j && q.index <= p.index) continue;
@@ -212,29 +245,43 @@ function findCandidates(block: BlockVerse[]): Candidate[] {
           if (a.length === 0) continue;
 
           const sameCoda = p.coda === q.coda;
-          const startA = a[a.length - 1]!.index;
-          const startB = b[b.length - 1]!.index;
-          const bonus =
-            (aLineEnd ? 0.75 : 0) +
-            (bLineEnd ? 0.75 : 0) +
-            (sameCoda ? 0.5 : 0) +
-            (startA === 0 && startB === 0 ? VERSE_START_BONUS : 0) +
-            (startsWord(A.sylls, startA) && startsWord(B.sylls, startB) ? WORD_START_BONUS : 0);
-          candidates.push({
-            a,
-            b,
-            verseA: A.verse,
-            verseB: B.verse,
-            score:
-              a.length +
-              bonus -
-              (gap ? GAP_PENALTY : 0) -
-              (insideWord ? INSIDE_WORD_PENALTY : 0) +
-              (i === j
-                ? -SAME_VERSE_PENALTY
-                : MATCHING_PLACE_BONUS * (1 - Math.abs(placeInVerse(A.sylls, p.index) - placeInVerse(B.sylls, q.index))) -
-                  (j - i) * 0.1),
-          });
+          const push = (a: Item[], b: Item[], gap: boolean, extra: number) => {
+            const startA = a[a.length - 1]!.index;
+            const startB = b[b.length - 1]!.index;
+            const bonus =
+              (aLineEnd ? 0.75 : 0) +
+              (bLineEnd ? 0.75 : 0) +
+              (sameCoda ? 0.5 : 0) +
+              (startA === 0 && startB === 0 ? VERSE_START_BONUS : 0) +
+              (startsWord(A.sylls, startA) && startsWord(B.sylls, startB) ? WORD_START_BONUS : 0);
+            candidates.push({
+              a,
+              b,
+              verseA: A.verse,
+              verseB: B.verse,
+              score:
+                a.length +
+                bonus +
+                extra -
+                (gap ? GAP_PENALTY : 0) -
+                (insideWord ? INSIDE_WORD_PENALTY : 0) +
+                (i === j
+                  ? -SAME_VERSE_PENALTY
+                  : MATCHING_PLACE_BONUS * (1 - Math.abs(placeInVerse(A.sylls, p.index) - placeInVerse(B.sylls, q.index))) -
+                    (j - i) * 0.1),
+            });
+          };
+          const isLeading = (items: Item[]) => items.length >= MIN_LEADING_RHYME && leadingHere.has(patternOf(A.sylls, items));
+          // A longer rhyme ending with the leading one keeps the bonus ("cztery miesiące" ~ "nie widzę, słońce"),
+          // unless it needs a gap: then the leading rhyme alone wins.
+          const endsLeading = a.some((_, k) => isLeading(a.slice(0, k + 1)));
+          push(a, b, gap, endsLeading && !gap ? LEADING_RHYME_BONUS : 0);
+          for (let length = MIN_LEADING_RHYME; length < a.length; length++) {
+            const head = a.slice(0, length);
+            if (!isLeading(head)) continue;
+            const contiguous = head.every((item, k) => k === 0 || item.index === head[k - 1]!.index - 1);
+            push(head, b.slice(0, length), gap && !contiguous, LEADING_RHYME_BONUS);
+          }
         }
       }
     }
@@ -272,11 +319,16 @@ function isAcceptable(a: Span, b: Span, data: Map<number, BlockVerse>): boolean 
   // stressed syllables on both sides in the same places, at least one such pair, no place stressed on one side only.
   let stressedPairs = 0;
   let mismatches = 0;
+  // A one-syllable word right before a stressed syllable loses its stress in speech ("też KI-pi", "zwierz DZI-ki"),
+  // so there it never breaks the rhythm.
+  const flexible = (sylls: Syllable[], k: number) =>
+    sylls[k]!.stressed && wordLength(sylls, k) === 1 && sylls[k + 1]?.stressed === true;
   a.items.forEach((item, k) => {
+    const other = b.items[k]!.index;
     const x = A.sylls[item.index]!.stressed;
-    const y = B.sylls[b.items[k]!.index]!.stressed;
+    const y = B.sylls[other]!.stressed;
     if (x && y) stressedPairs++;
-    else if (x !== y) mismatches++;
+    else if (x !== y && !flexible(A.sylls, item.index) && !flexible(B.sylls, other)) mismatches++;
   });
   if (length < 2 || stressedPairs === 0 || mismatches > 0) return false;
   return length >= 3 || (sameCoda && !/[^\p{L}\p{N}\s]/u.test(spanText(A.text, A.sylls, a) + spanText(B.text, B.sylls, b)));
@@ -292,6 +344,7 @@ export function analyze(rawVerses: string[]): Analysis {
   const readingsByVerse = prepared.map((v) => v.readings.filter((r) => r.source === 'number'));
   {
     const quatrains = quatrainsOf(verses);
+    const lineEnds = verses.map((text, verse) => lineEndOf(text, syllables[verse]!));
     const block: BlockVerse[] = verses
       .map((text, verse) => ({
         verse,
@@ -299,7 +352,7 @@ export function analyze(rawVerses: string[]): Analysis {
         sylls: syllables[verse]!,
         quatrain: quatrains[verse]!,
         order: 0,
-        end: lineEndOf(text, syllables[verse]!),
+        end: lineEnds[verse]!,
       }))
       .filter((v) => v.text.trim() !== '')
       .map((v, order) => ({ ...v, order }))
@@ -388,7 +441,7 @@ export function analyze(rawVerses: string[]): Analysis {
       .sort((x, y) => x[0]!.verse - y[0]!.verse || first(x[0]!) - first(y[0]!));
 
     for (const members of ordered) {
-      const whole = keepWholeChunks(members, syllables);
+      const whole = keepWholeChunks(members, syllables, lineEnds);
       if (!whole) continue;
       const { list, chunkOf } = whole;
       const multiplicity = Math.max(...chunkOf) + 1;
@@ -448,10 +501,12 @@ export function analyze(rawVerses: string[]): Analysis {
 
 /**
  * K-05: a color chunk is one unit of the rhyme, so a member that covers only part of it ("rę" of "pa-rę"
- * against "zim-ne") drops those syllables. Colors follow the position from the end of the rhyme, so
- * shorter members line up with longer ones. Returns null when fewer than two members are left.
+ * against "zim-ne") drops those syllables. W-05: in a rhyme of two or more chunks, a member inside a verse
+ * that covers only the last chunk is just a matching ending ("muzycy" against "weź piki") and leaves the group;
+ * at the end of a verse it stays, and so does an echo of an inner chunk ("plotki" against "ziomki mamy swój"). Colors follow the position from the end of the rhyme, so shorter members
+ * line up with longer ones. Returns null when fewer than two members are left.
  */
-function keepWholeChunks(members: Span[], syllables: Syllable[][]) {
+function keepWholeChunks(members: Span[], syllables: Syllable[][], lineEnds: number[]) {
   let list = members;
   for (;;) {
     const positions = Math.max(...list.flatMap((s) => s.items.map((i) => i.pos))) + 1;
@@ -463,7 +518,12 @@ function keepWholeChunks(members: Span[], syllables: Syllable[][]) {
         const items = span.items.filter((i) => chunkPositions(chunkOf[i.pos]!).every((pos) => covered.has(pos)));
         return items.length === span.items.length ? span : { ...span, items };
       })
-      .filter((span) => span.items.length > 0);
+      .filter((span) => span.items.length > 0)
+      .filter((span) => {
+        if (Math.max(...chunkOf) === 0 || last(span) === lineEnds[span.verse]) return true;
+        const chunks = new Set(span.items.map((i) => chunkOf[i.pos]));
+        return chunks.size >= 2 || !chunks.has(0);
+      });
     if (trimmed.length < 2) return null;
     if (trimmed.every((span, k) => span === list[k])) return { list, chunkOf };
     list = trimmed;

@@ -24,8 +24,11 @@ src/
 │   ├── numbers.ts            czytanie liczb (P-04, P-05)
 │   ├── pronunciation.ts      adnotacje wymowy *…* i liczby jako wymowa (P-01…P-06)
 │   ├── language.ts           czy tekst jest po polsku, podpowiedzi wymowy (L-01, L-02)
-│   └── analyze.ts            kandydaci, wybór, grupy, kolory (R-02…R-08, W-01…W-04, K-01…K-03, K-05)
+│   └── analyze.ts            kandydaci, wybór, grupy, kolory (R-02…R-08, W-01…W-06, K-01…K-03, K-05)
 ├── components/
+│   ├── TopBar.tsx            górny pasek aplikacji z akcją trybu i menu „⋯”
+│   ├── ConfirmDialog.tsx     modalne potwierdzenie nieodwracalnej akcji
+│   ├── Privacy.tsx           strona „Prywatność” (`#/prywatnosc`)
 │   ├── VerseEditor.tsx       edycja wers po wersie
 │   ├── Landing.tsx           strona startowa z przykładem liczonym przez analizator
 │   ├── RhymeView.tsx         animowany wynik, legenda, infotip i edycja wymowy liczb (ReadingForm)
@@ -42,9 +45,9 @@ Zasada: `src/rhyme/` nie importuje niczego z `components/` ani Reacta. To czysta
 ## Przepływ danych
 
 1. `prepareVerse` buduje wymowę wersu: adnotacje `*…*` i samodzielne liczby (`readNumber`) zastępują zapis w wymowie, a na ekranie zostaje zapis. Sylaby wymowy są mapowane na zakresy znaków zapisu; każda zamiana jest zapisana jako `Reading`.
-2. `quatrainsOf` dzieli tekst na czwórki (R-02). `findCandidates` dla każdej pary końcowych sylab wyrazów w wersach, które mogą się rymować (ta sama czwórka albo sąsiednie wersy na styku), cofa się, dopóki samogłoski się zgadzają (`extend`, z luką wg R-04), i ocenia kandydata (W-01).
+2. `quatrainsOf` dzieli tekst na czwórki (R-02). `findCandidates` dla każdej pary końcowych sylab wyrazów w wersach, które mogą się rymować (ta sama czwórka albo sąsiednie wersy na styku), cofa się, dopóki samogłoski się zgadzają (`extend`, z luką wg R-04), i ocenia kandydata (W-01), z premią dla rymu przewodniego czwórki (`leadingRhymes`, W-06).
 3. Kandydaci są przyjmowani zachłannie od najlepszego. Union-find łączy ciągi w grupy; `locate` i `alignTo` obsługują przycinanie i dołączanie (W-03, W-04); `isAcceptable` filtruje krótkie rymy (R-05, R-06).
-4. Dla każdej grupy `chunkByWords` dzieli pozycje na fragmenty kolorowe (K-01), `keepWholeChunks` odcina wystąpienia pokrywające fragment tylko częściowo (K-05), a kolor wynika z układu samogłosek (K-02).
+4. Dla każdej grupy `chunkByWords` dzieli pozycje na fragmenty kolorowe (K-01), `keepWholeChunks` odcina wystąpienia pokrywające fragment tylko częściowo (K-05) i same końcówki w środku wersu (W-05), a kolor wynika z układu samogłosek (K-02).
 5. Wynik: dla każdego wersu lista segmentów `{ text, color?, groupId?, reading? }` i lista grup do legendy. `reading` oznacza liczbę przeczytaną automatycznie.
 6. W wyniku zmiana wymowy liczby wywołuje `addPronunciation`, które dopisuje adnotację do surowego tekstu wersu w miejscu `Reading.rawEnd` (P-06); tekst przelicza się od nowa.
 7. Niezależnie od analizy `checkText` ocenia język tekstu i zbiera podpowiedzi wymowy (L-01, L-02). Oba wyniki liczą się dopiero przy przejściu do widoku wyniku.
@@ -87,7 +90,7 @@ interface TextCheck {
 | --- | --- | --- |
 | N-01 | Analiza 100 wersów < 500 ms na laptopie | ok. 260 ms dla 96 wersów (zmierzone) |
 | N-02 | Działanie offline po pierwszym wczytaniu | service worker PWA |
-| N-03 | Tekst nie opuszcza urządzenia | brak żądań sieciowych z treścią |
+| N-03 | Tekst nie opuszcza urządzenia | brak żądań sieciowych z treścią; obietnica jest na stronie startowej, w edytorze i na stronie „Prywatność” (spec 005), więc każda zmiana N-03 wymaga najpierw zmiany tych komunikatów |
 | N-04 | Obsługa przeglądarek: ostatnie 2 wersje Chrome, Safari (iOS), Firefox, Edge | nie testowane automatycznie |
 | N-05 | Dostępność: WCAG 2.2 AA, cele dotykowe ≥ 44 px, `prefers-reduced-motion` | zob. `ui.md` |
 
