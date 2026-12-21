@@ -28,9 +28,28 @@ The app runs at http://localhost:5173.
 | `npm run build` | production build to `dist/` |
 | `npm run preview` | preview the build |
 
-## Deployment
+## Branches and deployment
 
-Cloudflare Workers with static assets, built from `main` by Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy` (config in `wrangler.jsonc`). The Node version comes from `.nvmrc`.
+Cloudflare Workers with static assets (config in `wrangler.jsonc`), deployed by GitHub Actions (`.github/workflows/ci.yml`, ADR 0008).
+
+| Branch | Where it runs |
+| --- | --- |
+| `main` | production, https://doryma.pl (GitHub environment `production`) |
+| `uat` | locally only, never deployed |
+| `feature/…`, `hotfix/…` | locally |
+
+1. Create `feature/…` (or `hotfix/…`) **from `main`**.
+2. Open a PR into `uat`. CI runs type check, tests and build. Merge with a **merge commit** (no squash or rebase).
+3. Run UAT locally and check the change:
+
+   ```bash
+   git switch uat && git pull --ff-only && npm ci && npm run build && npm run preview
+   ```
+
+   Add `-- --host` to open it from a phone on the same network (no service worker over plain `http`, so no PWA install or offline mode there).
+4. Open a PR from the same branch (or from `uat`) into `main`. The `promotion-guard` check passes only if every commit of the PR is already on `uat` and `uat` passes CI; if CI on `uat` was still running, re-run the job. Merge with a merge commit; the production deploy waits for the owner's approval.
+
+CI needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets in the `production` GitHub environment.
 
 ## Documentation (Polish)
 

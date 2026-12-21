@@ -1,0 +1,96 @@
+# CI/CD (ADR 0008): checks on every PR and push to `uat` and `main`.
+# `uat` is never deployed (UAT runs locally); push to `main` deploys doryma.pl
+# after the owner approves the `production` environment.
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [uat, main]
+  push:
+    branches: [uat, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # The deploy job ships exactly this tested build.
+      - if: github.event_name == 'push' && github.ref_name == 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  # Only commits already merged into a green `uat` may enter `main` (ADR 0008, promotion rule).
+  promotion-guard:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Every commit of the PR is on uat, and uat is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          uat="$(git rev-parse origin/uat)"
+          echo "uat is at $uat"
+          if ! git merge-base --is-ancestor "$HEAD_SHA" "$uat"; then
+            echo "::error::Commit $HEAD_SHA (or a commit before it) is not on uat. Merge the branch into uat (merge commit, no squash), then re-run this job."
+            exit 1
+          fi
+          green="$(gh api "repos/$GITHUB_REPOSITORY/commits/$uat/check-runs?check_name=check" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length')"
+          if [ "$green" -eq 0 ]; then
+            echo "::error::The check job has not passed on uat ($uat). Wait for it or fix uat, then re-run this job."
+            exit 1
+          fi
+          echo "OK: every commit of this PR is on uat, and uat passes the checks."
+
+  deploy:
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://doryma.pl
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.176.2"
+          command: deploy
