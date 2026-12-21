@@ -24,7 +24,8 @@ Aplikacja webowa (PWA, React + TypeScript) kolorująca rymy wielokrotne w polski
 ## Gałęzie i wdrażanie (ADR 0008)
 
 - Gałąź zmian (`feature/…`, `hotfix/…`) tworzę **z `main`**, nigdy z `uat`.
-- Najpierw PR do `uat`, potem PR tej samej gałęzi (albo `uat`) do `main`. Na `main` wchodzą tylko commity już wdrożone na UAT (check `promotion-guard`).
+- Najpierw PR do `uat`, potem PR tej samej gałęzi (albo `uat`) do `main`. Na `main` wchodzą tylko commity, które są już na `uat` z zielonym CI (check `promotion-guard`).
+- UAT działa tylko lokalnie z gałęzi `uat` (`npm run build && npm run preview`), nigdzie nie jest wdrażany.
 - Scalanie tylko merge commitem (bez squash i rebase), inaczej `promotion-guard` nie rozpozna commitów.
 - Nie pushuję bezpośrednio na `main` ani `uat`; PR-y scala i wdrożenie produkcji zatwierdza użytkownik.
 

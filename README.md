@@ -32,18 +32,24 @@ The app runs at http://localhost:5173.
 
 Cloudflare Workers with static assets (config in `wrangler.jsonc`), deployed by GitHub Actions (`.github/workflows/ci.yml`, ADR 0008).
 
-| Branch | Environment | URL |
-| --- | --- | --- |
-| `main` | `production` | https://doryma.pl |
-| `uat` | `uat` (behind Cloudflare Access, not public) | https://uat.doryma.pl |
-| `feature/…`, `hotfix/…` | none | none |
+| Branch | Where it runs |
+| --- | --- |
+| `main` | production, https://doryma.pl (GitHub environment `production`) |
+| `uat` | locally only, never deployed |
+| `feature/…`, `hotfix/…` | locally |
 
 1. Create `feature/…` (or `hotfix/…`) **from `main`**.
-2. Open a PR into `uat`. CI runs type check, tests and build. Merge with a **merge commit** (no squash or rebase); the push deploys UAT.
-3. Check the change on UAT.
-4. Open a PR from the same branch (or from `uat`) into `main`. The `promotion-guard` check passes only if every commit of the PR is already deployed on UAT; if UAT was still deploying, re-run the job. Merge with a merge commit; the production deploy waits for the owner's approval.
+2. Open a PR into `uat`. CI runs type check, tests and build. Merge with a **merge commit** (no squash or rebase).
+3. Run UAT locally and check the change:
 
-CI needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets in the `uat` and `production` GitHub environments.
+   ```bash
+   git switch uat && git pull --ff-only && npm ci && npm run build && npm run preview
+   ```
+
+   Add `-- --host` to open it from a phone on the same network (no service worker over plain `http`, so no PWA install or offline mode there).
+4. Open a PR from the same branch (or from `uat`) into `main`. The `promotion-guard` check passes only if every commit of the PR is already on `uat` and `uat` passes CI; if CI on `uat` was still running, re-run the job. Merge with a merge commit; the production deploy waits for the owner's approval.
+
+CI needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets in the `production` GitHub environment.
 
 ## Documentation (Polish)
 
