@@ -1,15 +1,15 @@
 /** E-mail for privacy questions (Cloudflare Email Routing forwards it). Empty: the contact section is hidden. */
 const PRIVACY_CONTACT = 'kontakt@doryma.pl';
-const UPDATED = '17 grudnia 2026';
+const UPDATED = '21 grudnia 2026';
 
-/** What happens to the lyrics, in plain words. Keep it true to N-03 in docs/architecture.md. */
+/** What happens to the lyrics and visit data, in plain words. Keep it true to N-03 and spec 006. */
 export function Privacy() {
   return (
     <article className="privacy">
       <h1>Prywatność</h1>
       <p className="lead">
         DoRyma działa w całości w Twojej przeglądarce. Twojego tekstu nie wysyłamy, nie zapisujemy na serwerze i nie
-        mamy do niego dostępu. Nie ma kont, reklam ani analityki.
+        mamy do niego dostępu. Nie ma kont ani reklam.
       </p>
 
       <h2>Co dzieje się z Twoim tekstem</h2>
@@ -30,7 +30,7 @@ export function Privacy() {
           internetu. To kod i grafika strony, nie Twój tekst.
         </li>
       </ul>
-      <p>Nie używamy ciasteczek ani innych narzędzi do śledzenia.</p>
+      <p>Nie używamy ciasteczek ani narzędzi, które śledzą Cię między stronami.</p>
 
       <h2>Hosting</h2>
       <p>
@@ -43,10 +43,20 @@ export function Privacy() {
         .
       </p>
 
+      <h2>Statystyki odwiedzin</h2>
+      <p>
+        Żeby wiedzieć, ile osób korzysta z aplikacji DoRyma, używamy Cloudflare Web Analytics. Przy wejściu na stronę
+        i przejściu między widokami (strona startowa, aplikacja, ta strona) przeglądarka wysyła do Cloudflare adres
+        odwiedzanego widoku, adres strony, z której do nas trafiasz, rodzaj przeglądarki i urządzenia oraz czas
+        ładowania strony. Nie wysyła Twojego tekstu. Narzędzie nie używa ciasteczek i nie zapisuje nic na Twoim
+        urządzeniu, a my widzimy tylko zbiorcze liczby, nie pojedyncze osoby. Cloudflare deklaruje, że nie zbiera przy
+        tym danych osobowych odwiedzających. Jeśli blokujesz takie skrypty, DoRyma działa tak samo.
+      </p>
+
       <h2>Zmiany</h2>
       <p>
-        Jeśli kiedyś dodamy funkcje, które wymagają wysyłania danych (na przykład konto, zapisywanie tekstów albo
-        statystyki odwiedzin), najpierw zaktualizujemy tę stronę.
+        Jeśli kiedyś dodamy funkcje, które wymagają wysyłania danych (na przykład konto albo zapisywanie tekstów),
+        najpierw zaktualizujemy tę stronę.
       </p>
 
       {PRIVACY_CONTACT && (

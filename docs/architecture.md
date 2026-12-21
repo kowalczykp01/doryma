@@ -35,7 +35,8 @@ src/
 │   ├── TextNotices.tsx       ostrzeżenie o języku i podpowiedzi wymowy
 │   └── palette.ts            numer koloru → kolor CSS (K-04)
 ├── App.tsx                   widoki (strona startowa / aplikacja) i tryby: edycja, wklejanie, wynik
-└── main.tsx                  start aplikacji i rejestracja service workera
+├── analytics.ts              statystyki odwiedzin, tylko na doryma.pl (spec 006, ADR 0009)
+└── main.tsx                  start aplikacji, rejestracja service workera i statystyk
 ```
 
 Nawigacja: hash (`#/` strona startowa, `#/app` aplikacja), bez biblioteki routera. Dwa widoki nie uzasadniają zależności, a hosting statyczny nie potrzebuje przekierowań (spec 004).
@@ -90,7 +91,7 @@ interface TextCheck {
 | --- | --- | --- |
 | N-01 | Analiza 100 wersów < 500 ms na laptopie | ok. 260 ms dla 96 wersów (zmierzone) |
 | N-02 | Działanie offline po pierwszym wczytaniu | service worker PWA |
-| N-03 | Tekst nie opuszcza urządzenia | brak żądań sieciowych z treścią; obietnica jest na stronie startowej, w edytorze i na stronie „Prywatność” (spec 005), więc każda zmiana N-03 wymaga najpierw zmiany tych komunikatów |
+| N-03 | Tekst nie opuszcza urządzenia | brak żądań sieciowych z treścią; obietnica jest na stronie startowej, w edytorze i na stronie „Prywatność” (spec 005), więc każda zmiana N-03 wymaga najpierw zmiany tych komunikatów. Jedyne żądanie do serwera innego niż hosting: Cloudflare Web Analytics, tylko na `doryma.pl`, bez treści tekstu (spec 006, ADR 0009) |
 | N-04 | Obsługa przeglądarek: ostatnie 2 wersje Chrome, Safari (iOS), Firefox, Edge | nie testowane automatycznie |
 | N-05 | Dostępność: WCAG 2.2 AA, cele dotykowe ≥ 44 px, `prefers-reduced-motion` | zob. `ui.md` |
 
