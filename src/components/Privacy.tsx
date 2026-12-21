@@ -1,6 +1,6 @@
-/** E-mail for privacy questions; fill in before the public launch. Empty: the contact section is hidden. */
-const PRIVACY_CONTACT = '';
-const UPDATED = '15 grudnia 2026';
+/** E-mail for privacy questions (Cloudflare Email Routing forwards it). Empty: the contact section is hidden. */
+const PRIVACY_CONTACT = 'kontakt@doryma.pl';
+const UPDATED = '17 grudnia 2026';
 
 /** What happens to the lyrics, in plain words. Keep it true to N-03 in docs/architecture.md. */
 export function Privacy() {
@@ -34,7 +34,7 @@ export function Privacy() {
 
       <h2>Hosting</h2>
       <p>
-        Strona jest hostowana na Cloudflare Pages. Jak każdy serwer, Cloudflare przetwarza techniczne dane połączenia,
+        Strona jest hostowana na Cloudflare Workers. Jak każdy serwer, Cloudflare przetwarza techniczne dane połączenia,
         na przykład adres IP, rodzaj przeglądarki i czas wejścia, żeby dostarczyć stronę i chronić ją przed atakami. Te
         dane nie zawierają Twojego tekstu. Więcej w{' '}
         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">
