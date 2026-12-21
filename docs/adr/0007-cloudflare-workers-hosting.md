@@ -1,6 +1,6 @@
 # 0007: Hosting na Cloudflare Workers (static assets)
 
-- Status: przyjęta
+- Status: przyjęta; wdrażanie przez Workers Builds zastąpione przez 0008 (hosting na Workers obowiązuje)
 - Data: 2026-12-15
 
 ## Kontekst

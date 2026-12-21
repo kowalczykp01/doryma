@@ -1,4 +1,5 @@
 // Cloudflare Workers with static assets only: serves the Vite build, no server code (ADR 0007).
+// Deployed from GitHub Actions: `main` → production, `uat` → `--env uat` (ADR 0008).
 {
   "name": "doryma",
   "compatibility_date": "2026-12-01",
@@ -8,5 +9,13 @@
   },
   // Served only on the custom domain; www → apex is a Cloudflare Redirect Rule, not config.
   "routes": [{ "pattern": "doryma.pl", "custom_domain": true }],
-  "workers_dev": false
+  "workers_dev": false,
+  "env": {
+    // Non-public test environment: uat.doryma.pl sits behind Cloudflare Access (ADR 0008).
+    "uat": {
+      "name": "doryma-uat",
+      "routes": [{ "pattern": "uat.doryma.pl", "custom_domain": true }],
+      "workers_dev": false
+    }
+  }
 }

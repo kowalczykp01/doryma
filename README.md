@@ -28,9 +28,22 @@ The app runs at http://localhost:5173.
 | `npm run build` | production build to `dist/` |
 | `npm run preview` | preview the build |
 
-## Deployment
+## Branches and deployment
 
-Cloudflare Workers with static assets, built from `main` by Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy` (config in `wrangler.jsonc`). The Node version comes from `.nvmrc`.
+Cloudflare Workers with static assets (config in `wrangler.jsonc`), deployed by GitHub Actions (`.github/workflows/ci.yml`, ADR 0008).
+
+| Branch | Environment | URL |
+| --- | --- | --- |
+| `main` | `production` | https://doryma.pl |
+| `uat` | `uat` (behind Cloudflare Access, not public) | https://uat.doryma.pl |
+| `feature/…`, `hotfix/…` | none | none |
+
+1. Create `feature/…` (or `hotfix/…`) **from `main`**.
+2. Open a PR into `uat`. CI runs type check, tests and build. Merge with a **merge commit** (no squash or rebase); the push deploys UAT.
+3. Check the change on UAT.
+4. Open a PR from the same branch (or from `uat`) into `main`. The `promotion-guard` check passes only if every commit of the PR is already deployed on UAT; if UAT was still deploying, re-run the job. Merge with a merge commit; the production deploy waits for the owner's approval.
+
+CI needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets in the `uat` and `production` GitHub environments.
 
 ## Documentation (Polish)
 

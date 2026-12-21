@@ -21,6 +21,13 @@ Aplikacja webowa (PWA, React + TypeScript) kolorująca rymy wielokrotne w polski
 6. **Odstępstwo od architektury** (nowa zależność runtime, backend, zmiana modułów) wymaga nowego ADR i akceptacji.
 7. Zachowanie, którego nikt nie zdecydował, zapisuję jako otwarte pytanie (Q-xx), a nie jako regułę.
 
+## Gałęzie i wdrażanie (ADR 0008)
+
+- Gałąź zmian (`feature/…`, `hotfix/…`) tworzę **z `main`**, nigdy z `uat`.
+- Najpierw PR do `uat`, potem PR tej samej gałęzi (albo `uat`) do `main`. Na `main` wchodzą tylko commity już wdrożone na UAT (check `promotion-guard`).
+- Scalanie tylko merge commitem (bez squash i rebase), inaczej `promotion-guard` nie rozpozna commitów.
+- Nie pushuję bezpośrednio na `main` ani `uat`; PR-y scala i wdrożenie produkcji zatwierdza użytkownik.
+
 ## Stack
 
 React 19, TypeScript strict (`noUncheckedIndexedAccess`), Vite 6, vite-plugin-pwa, Vitest 3. Bez backendu (ADR 0001).
