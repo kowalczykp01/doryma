@@ -16,7 +16,7 @@ Dwa widoki: strona startowa i aplikacja z trzema trybami (`App.tsx`). Mobile fir
 
 ## Strona „Prywatność”
 
-Widok `/#/prywatnosc` z tym samym nagłówkiem co strona startowa (logo, **Otwórz aplikację**). Treść (spec 005), prostym językiem: w skrócie, co dzieje się z tekstem, co zapisujemy na urządzeniu i jak to usunąć, brak ciasteczek śledzących, hosting na Cloudflare Workers i jakie dane techniczne widzi, zasada aktualizacji przed zmianą zachowania, kontakt (tylko gdy uzupełniona stała `PRIVACY_CONTACT`), data aktualizacji.
+Widok `/#/prywatnosc` z tym samym nagłówkiem co strona startowa (logo, **Otwórz aplikację**). Treść (spec 005), prostym językiem: w skrócie, co dzieje się z tekstem, co zapisujemy na urządzeniu i jak to usunąć, brak ciasteczek i narzędzi śledzących między stronami, hosting na Cloudflare Workers i jakie dane techniczne widzi, statystyki odwiedzin (Cloudflare Web Analytics: co jest wysyłane, a co nie; spec 006), zasada aktualizacji przed zmianą zachowania, kontakt (tylko gdy uzupełniona stała `PRIVACY_CONTACT`), data aktualizacji.
 
 - Nigdzie nie piszemy, że tekst „nie jest przetwarzany”: jest, ale tylko lokalnie.
 - Stopka z linkiem **Prywatność** jest na stronie startowej i na stronie „Prywatność” (cel 44 px).
