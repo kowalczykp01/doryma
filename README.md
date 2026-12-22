@@ -6,6 +6,8 @@
 
 Multi-syllable rhyme highlighting for Polish rap lyrics. Type or paste lyrics verse by verse and DoRyma colors the syllables that rhyme by their vowels: the same vowel pattern gets the same color across the whole text. Rhymes are searched within quatrains (four verses) and across their borders.
 
+![DoRyma landing page with a colored example](docs/screenshot.png)
+
 - Runs entirely in the browser; the lyrics never leave the device.
 - PWA: can be installed on a phone and used offline.
 - Pronunciation of foreign words goes in asterisks: `power point *pałer pojnt*`. Numbers are read aloud automatically (`300` = "trzysta").
@@ -19,11 +21,11 @@ The user interface and the project documentation in `docs/` are in Polish.
 | What | Address |
 | --- | --- |
 | Production (`main`) | https://doryma.pl (`www.doryma.pl` redirects here) |
-| Privacy page | https://doryma.pl, footer link „Prywatność” |
+| Privacy page | https://doryma.pl/privacy |
 | Contact | kontakt@doryma.pl |
 | UAT (`uat`) | local only, see [Branches and deployment](#branches-and-deployment) |
 
-Hosting: Cloudflare Workers with static assets (ADR 0007). Visit statistics: Cloudflare Web Analytics, loaded only on `doryma.pl`, no cookies (spec 006, ADR 0009). The domain is registered at Hostido; DNS, e-mail forwarding and the `www` redirect are set up in Cloudflare.
+Hosting: Cloudflare Workers with static assets (`wrangler.jsonc`, ADR 0007). Visit statistics: Cloudflare Web Analytics, loaded only on `doryma.pl`, no cookies (spec 006, ADR 0009). The domain is registered at Hostido; DNS, e-mail forwarding and the `www` redirect are set up in Cloudflare.
 
 ## Getting started
 
@@ -43,9 +45,31 @@ The app runs at http://localhost:5173.
 | `npm run build` | production build to `dist/` |
 | `npm run preview` | preview the build |
 
+## Project structure
+
+```
+src/rhyme/        rhyme analysis: syllables, numbers, pronunciation, language check (no React, no DOM)
+src/components/   React views: landing, verse editor, colored result, notices, privacy page
+src/App.tsx       views and app modes (edit, paste, result)
+src/routing.ts    plain-path routing (/, /app, /privacy) with the History API
+src/analytics.ts  Cloudflare Web Analytics beacon, only on doryma.pl
+public/           icons and static files
+docs/             specifications, ADRs and UI docs (Polish)
+```
+
+## How we work
+
+Development is spec-driven (details in `CLAUDE.md`):
+
+1. **Spec first.** A change in rhyme detection starts as a rule in [`docs/rhyme-spec.md`](docs/rhyme-spec.md), the source of truth for the analyzer. Rules have stable IDs (`S`, `P`, `R`, `W`, `K`) and are never renumbered. A new feature starts as a file in [`docs/specs/`](docs/specs/) with acceptance criteria; a change to the architecture gets an ADR in [`docs/adr/`](docs/adr/).
+2. **Then a failing test** named after the rule, e.g. `it('R-04: …')`.
+3. **Then the code**, until the tests pass.
+
+Undecided behavior is recorded as an open question (`Q-xx`), not as a rule. Code, comments, commits and this README are in English; `docs/` and the user interface are in Polish.
+
 ## Branches and deployment
 
-Cloudflare Workers with static assets (config in `wrangler.jsonc`), deployed by GitHub Actions (`.github/workflows/ci.yml`, ADR 0008).
+Production is deployed by GitHub Actions (`.github/workflows/ci.yml`, ADR 0008).
 
 | Branch | Where it runs |
 | --- | --- |
