@@ -1,5 +1,9 @@
 # DoRyma
 
+**Live: https://doryma.pl**
+
+[![CI/CD](https://github.com/kowalczykp01/doryma/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kowalczykp01/doryma/actions/workflows/ci.yml)
+
 Multi-syllable rhyme highlighting for Polish rap lyrics. Type or paste lyrics verse by verse and DoRyma colors the syllables that rhyme by their vowels: the same vowel pattern gets the same color across the whole text. Rhymes are searched within quatrains (four verses) and across their borders.
 
 - Runs entirely in the browser; the lyrics never leave the device.
@@ -9,6 +13,17 @@ Multi-syllable rhyme highlighting for Polish rap lyrics. Type or paste lyrics ve
 - The landing page (`/`) explains how the app works; the app itself lives at `/app`.
 
 The user interface and the project documentation in `docs/` are in Polish.
+
+## Where it runs
+
+| What | Address |
+| --- | --- |
+| Production (`main`) | https://doryma.pl (`www.doryma.pl` redirects here) |
+| Privacy page | https://doryma.pl, footer link „Prywatność” |
+| Contact | kontakt@doryma.pl |
+| UAT (`uat`) | local only, see [Branches and deployment](#branches-and-deployment) |
+
+Hosting: Cloudflare Workers with static assets (ADR 0007). Visit statistics: Cloudflare Web Analytics, loaded only on `doryma.pl`, no cookies (spec 006, ADR 0009). The domain is registered at Hostido; DNS, e-mail forwarding and the `www` redirect are set up in Cloudflare.
 
 ## Getting started
 
