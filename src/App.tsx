@@ -9,17 +9,16 @@ import { TopBar } from './components/TopBar';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { checkText } from './rhyme/language';
 import { addPronunciation, type Reading } from './rhyme/pronunciation';
+import { PATHS, followLink, navigate, parseLocation, type Route } from './routing';
 
 const STORAGE_KEY = 'doryma.verses';
-const APP_HASH = '#/app';
 
-const PRIVACY_HASH = '#/prywatnosc';
-
-type Route = 'landing' | 'app' | 'privacy';
+/** Reads the view from the address and rewrites old `#/…` links, trailing slashes and unknown paths in place (spec 007). */
 const currentRoute = (): Route => {
-  const hash = window.location.hash;
-  if (hash.startsWith(APP_HASH)) return 'app';
-  return hash.startsWith(PRIVACY_HASH) ? 'privacy' : 'landing';
+  const { pathname, hash, search } = window.location;
+  const { route, path } = parseLocation(pathname, hash);
+  if (pathname !== path || hash !== '') window.history.replaceState(null, '', path + search);
+  return route;
 };
 
 const SAMPLE = [
@@ -69,17 +68,17 @@ export function App() {
   }, [verses]);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const onPopState = () => {
       setRoute(currentRoute());
       window.scrollTo(0, 0);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const openApp = () => {
     setMode('edit');
-    window.location.hash = APP_HASH;
+    navigate(PATHS.app);
   };
   const pronounce = (verse: number, reading: Reading, spoken: string) =>
     setVerses((all) => all.map((v, k) => (k === verse ? addPronunciation(v, reading, spoken) : v)));
@@ -102,7 +101,7 @@ export function App() {
     return (
       <div className="app">
         <header className="top top-landing">
-          <a className="logo" href="#/" aria-label="DoRyma, strona główna">
+          <a className="logo" href={PATHS.landing} onClick={followLink} aria-label="DoRyma, strona główna">
             Do<span>Ryma</span>
           </a>
           <button type="button" className="ghost" onClick={openApp}>
@@ -111,7 +110,9 @@ export function App() {
         </header>
         <main>{route === 'privacy' ? <Privacy /> : <Landing onStart={openApp} />}</main>
         <footer className="site-footer">
-          <a href={PRIVACY_HASH}>Prywatność</a>
+          <a href={PATHS.privacy} onClick={followLink}>
+            Prywatność
+          </a>
         </footer>
       </div>
     );
@@ -181,7 +182,10 @@ export function App() {
                 </li>
                 <li className="privacy-note">
                   Tekst analizujemy w Twojej przeglądarce. Nie wysyłamy go nigdzie, a szkic zapisuje się tylko na tym
-                  urządzeniu. <a href={PRIVACY_HASH}>Więcej o prywatności</a>
+                  urządzeniu.{' '}
+                  <a href={PATHS.privacy} onClick={followLink}>
+                    Więcej o prywatności
+                  </a>
                 </li>
               </ul>
             </div>

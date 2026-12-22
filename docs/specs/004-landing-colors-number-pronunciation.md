@@ -41,7 +41,7 @@
 
 ## Decyzje
 
-- Nawigacja przez hash (`#/` i `#/app`), bez biblioteki routera: dwa widoki nie uzasadniają nowej zależności (ADR 0001, `architecture.md`). Hosting statyczny nie wymaga wtedy przekierowań.
+- Nawigacja przez hash (`#/` i `#/app`), bez biblioteki routera: dwa widoki nie uzasadniają nowej zależności (ADR 0001, `architecture.md`). Hosting statyczny nie wymaga wtedy przekierowań. *Zastąpione przez spec 007: zwykłe ścieżki `/`, `/app`.*
 - Pole edycji wymowy otwiera się pod wersem, a nie jako dymek: działa na wąskich ekranach i nie zasłania tekstu.
 - Ikona ołówka ma cel 28 × 28 px: to kontrolka w linii tekstu (wyjątek WCAG 2.5.8 dla elementów w treści). Pozostałe przyciski zostają ≥ 44 px.
 
