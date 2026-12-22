@@ -42,7 +42,7 @@ Zmienione fragmenty (reszta bez zmian):
 
 ## Poza zakresem
 
-- Zwykłe ścieżki zamiast `#` (`/app`, `/prywatnosc`): osobna decyzja.
+- Zwykłe ścieżki zamiast `#` (`/app`, `/privacy`): osobna decyzja.
 - Automatyczne wstrzykiwanie skryptu przez Cloudflare (ustawienie w panelu): odrzucone w ADR 0009; ma zostać wyłączone.
 - Pełna polityka prywatności z podstawami prawnymi RODO (jak w spec 005). Przed publicznym ogłoszeniem warto, by treść przejrzała osoba znająca RODO i przepisy o ciasteczkach.
 - Statystyki dla UAT i środowisk lokalnych.
@@ -65,3 +65,4 @@ Zmienione fragmenty (reszta bez zmian):
 ## Otwarte pytania
 
 - Czy Web Analytics liczy zmiany po `#` jako osobne widoki? Dokumentacja tego nie mówi. Jeśli nie (kryterium 3), do wyboru: zwykłe ścieżki zamiast `#` albo zostawienie samych odsłon wejściowych.
+  - **Odpowiedź (sprawdzone na `doryma.pl` 2026-12-21):** nie. Skrypt wysyła każdą zmianę widoku, ale z adresem bez części po `#` (`https://doryma.pl/`). Rozwiązanie: zwykłe ścieżki, spec 007.

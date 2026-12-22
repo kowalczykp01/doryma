@@ -6,17 +6,20 @@ Dwa widoki: strona startowa i aplikacja z trzema trybami (`App.tsx`). Mobile fir
 
 | Adres | Widok |
 | --- | --- |
-| `/`, `/#/` | strona startowa (`Landing`) |
-| `/#/app` | aplikacja: edycja, wklejanie, wynik |
-| `/#/prywatnosc` | strona „Prywatność” (`Privacy`) |
+| `/` | strona startowa (`Landing`) |
+| `/app` | aplikacja: edycja, wklejanie, wynik |
+| `/privacy` | strona „Prywatność” (`Privacy`) |
 
-- Wejście na stronę zawsze pokazuje stronę startową. Odświeżenie w aplikacji zostawia w aplikacji (edytor).
-- Logo prowadzi na stronę startową; Wstecz w przeglądarce działa, bo zmiana widoku to zmiana hasha.
+Zwykłe ścieżki, bez `#` (spec 007).
+
+- Wejście na `/` pokazuje stronę startową. Odświeżenie w aplikacji zostawia w aplikacji (edytor).
+- Stare linki z `#` (`/#/app`, `/#/prywatnosc`, `/#/`) otwierają ten sam widok, a adres zmienia się na ścieżkę. Ukośnik na końcu (`/app/`) jest usuwany. Nieznana ścieżka pokazuje stronę startową i adres `/`. Te poprawki adresu nie dodają wpisu w historii.
+- Linki między widokami to zwykłe `<a href>`: klik zmienia widok bez przeładowania i przewija na górę, Cmd/Ctrl lub środkowy przycisk otwiera nową kartę. Logo prowadzi na stronę startową; Wstecz i Dalej w przeglądarce przełączają widoki.
 - Tryb aplikacji (edycja, wklejanie, wynik) nie jest w adresie; po odświeżeniu zawsze edycja.
 
 ## Strona „Prywatność”
 
-Widok `/#/prywatnosc` z tym samym nagłówkiem co strona startowa (logo, **Otwórz aplikację**). Treść (spec 005), prostym językiem: w skrócie, co dzieje się z tekstem, co zapisujemy na urządzeniu i jak to usunąć, brak ciasteczek i narzędzi śledzących między stronami, hosting na Cloudflare Workers i jakie dane techniczne widzi, statystyki odwiedzin (Cloudflare Web Analytics: co jest wysyłane, a co nie; spec 006), zasada aktualizacji przed zmianą zachowania, kontakt (tylko gdy uzupełniona stała `PRIVACY_CONTACT`), data aktualizacji.
+Widok `/privacy` z tym samym nagłówkiem co strona startowa (logo, **Otwórz aplikację**). Treść (spec 005), prostym językiem: w skrócie, co dzieje się z tekstem, co zapisujemy na urządzeniu i jak to usunąć, brak ciasteczek i narzędzi śledzących między stronami, hosting na Cloudflare Workers i jakie dane techniczne widzi, statystyki odwiedzin (Cloudflare Web Analytics: co jest wysyłane, a co nie; spec 006), zasada aktualizacji przed zmianą zachowania, kontakt (tylko gdy uzupełniona stała `PRIVACY_CONTACT`), data aktualizacji.
 
 - Nigdzie nie piszemy, że tekst „nie jest przetwarzany”: jest, ale tylko lokalnie.
 - Stopka z linkiem **Prywatność** jest na stronie startowej i na stronie „Prywatność” (cel 44 px).
@@ -36,7 +39,7 @@ Kolejne sekcje:
 
 ## Górny pasek aplikacji (wersja próbna)
 
-Tylko w aplikacji (`/#/app`); strona startowa ma własny nagłówek. Ten sam pasek na telefonie i desktopie.
+Tylko w aplikacji (`/app`); strona startowa ma własny nagłówek. Ten sam pasek na telefonie i desktopie.
 
 - Przyklejony do góry (`position: sticky`), wysokość 56 px plus `safe-area-inset-top`, tło strony i cienka linia pod spodem. Pasek zajmuje całą szerokość okna, a jego zawartość jest wyrównana do kolumny treści (820 px). Zastępuje duże logo z podtytułem (ok. 100 px), więc na telefonie zostaje więcej miejsca na tekst.
 - Po lewej mniejsze logo (link do strony startowej, nagłówek `h1`).
@@ -167,4 +170,4 @@ Kolory rymów: `palette.ts` (K-04), tekst na kolorze rymu jest ciemny (`--on-rhy
 - ~~**U-08**~~ Zrobione: od 1100 px legenda i podpowiedzi są w drugiej kolumnie (sekcja „Układ na szerokich ekranach”).
 - **U-09** Desktop: główna akcja (**Pokoloruj rymy**, **Odtwórz animację**) jest przyklejona w prawym dolnym rogu, daleko od treści. Czy na szerokich ekranach przenieść ją do górnego paska?
 - **U-10** Telefon: pole wersu ma jedną linię, więc dłuższy wers nie mieści się na ekranie i trzeba go przewijać w poziomie. Czy zamienić pola na zawijające się (wielowierszowe)?
-- **U-06** Czy zapamiętywać tryb aplikacji w adresie (np. `#/app/wynik`), żeby odświeżenie zostawiało w wyniku?
+- **U-06** Czy zapamiętywać tryb aplikacji w adresie (np. `/app/wynik`), żeby odświeżenie zostawiało w wyniku?

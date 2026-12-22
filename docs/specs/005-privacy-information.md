@@ -24,7 +24,7 @@ Jako osoba wklejająca niewydany tekst chcę wiedzieć, że nikt poza mną go ni
 ## Decyzje
 
 - Sformułowanie wszędzie to samo: „nie wysyłamy / nie opuszcza urządzenia”, a nie „nie przetwarzamy”.
-- Strona „Prywatność” to widok w aplikacji (hash `#/prywatnosc`), bez nowego routera (jak w spec 004).
+- Strona „Prywatność” to widok w aplikacji (hash `#/prywatnosc`), bez nowego routera (jak w spec 004). *Od spec 007 adres to `/privacy`.*
 - Nazwa domeny nie jest wpisana w treść: strona działa pod każdym adresem.
 
 ## Poza zakresem
