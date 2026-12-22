@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { PATHS, followLink } from '../routing';
 
 interface MenuItem {
   label: string;
@@ -102,7 +103,7 @@ export function TopBar({ action, menu = [] }: Props) {
     <header className="topbar">
       <div className="topbar-inner">
         <h1>
-          <a className="logo" href="#/" aria-label="DoRyma, strona główna">
+          <a className="logo" href={PATHS.landing} onClick={followLink} aria-label="DoRyma, strona główna">
             Do<span>Ryma</span>
           </a>
         </h1>

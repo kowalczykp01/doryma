@@ -6,7 +6,7 @@ Multi-syllable rhyme highlighting for Polish rap lyrics. Type or paste lyrics ve
 - PWA: can be installed on a phone and used offline.
 - Pronunciation of foreign words goes in asterisks: `power point *pałer pojnt*`. Numbers are read aloud automatically (`300` = "trzysta").
 - Warns when the text does not look Polish and points out words that may need a pronunciation.
-- The landing page (`/`) explains how the app works; the app itself lives at `/#/app`.
+- The landing page (`/`) explains how the app works; the app itself lives at `/app`.
 
 The user interface and the project documentation in `docs/` are in Polish.
 

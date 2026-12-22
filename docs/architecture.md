@@ -28,7 +28,7 @@ src/
 ├── components/
 │   ├── TopBar.tsx            górny pasek aplikacji z akcją trybu i menu „⋯”
 │   ├── ConfirmDialog.tsx     modalne potwierdzenie nieodwracalnej akcji
-│   ├── Privacy.tsx           strona „Prywatność” (`#/prywatnosc`)
+│   ├── Privacy.tsx           strona „Prywatność” (`/privacy`)
 │   ├── VerseEditor.tsx       edycja wers po wersie
 │   ├── Landing.tsx           strona startowa z przykładem liczonym przez analizator
 │   ├── RhymeView.tsx         animowany wynik, legenda, infotip i edycja wymowy liczb (ReadingForm)
@@ -36,10 +36,11 @@ src/
 │   └── palette.ts            numer koloru → kolor CSS (K-04)
 ├── App.tsx                   widoki (strona startowa / aplikacja) i tryby: edycja, wklejanie, wynik
 ├── analytics.ts              statystyki odwiedzin, tylko na doryma.pl (spec 006, ADR 0009)
+├── routing.ts                ścieżki widoków, stare linki z `#`, nawigacja bez przeładowania (spec 007)
 └── main.tsx                  start aplikacji, rejestracja service workera i statystyk
 ```
 
-Nawigacja: hash (`#/` strona startowa, `#/app` aplikacja), bez biblioteki routera. Dwa widoki nie uzasadniają zależności, a hosting statyczny nie potrzebuje przekierowań (spec 004).
+Nawigacja: zwykłe ścieżki (`/` strona startowa, `/app` aplikacja, `/privacy`), History API w `routing.ts`, bez biblioteki routera (spec 007). Trzy widoki nie uzasadniają zależności; hosting zwraca `index.html` dla każdej ścieżki (ADR 0007), a service worker robi to samo offline. Wcześniej nawigacja była w hashu (spec 004), ale Cloudflare Web Analytics i statystyki hostingu nie widzą części po `#`.
 
 Zasada: `src/rhyme/` nie importuje niczego z `components/` ani Reacta. To czysta funkcja `analyze(verses: string[]): Analysis`, którą można przenieść np. do Web Workera albo na serwer.
 
