@@ -138,6 +138,20 @@ Kontrast do tła: tekst 15:1, wyciszony 6,3:1 (5,7:1 na `--surface`), akcent 11:
 
 Kolory rymów: `palette.ts` (K-04), tekst na kolorze rymu jest ciemny (`--on-rhyme`). Kolor tła trafia też do `theme-color`, manifestu PWA i ikony.
 
+## Ikona
+
+Źródło: `public/icon.svg` (kolorowe paski jak pokolorowane rymy na tle `#121214`, zaokrąglone rogi). Z niego są pliki PNG dla przeglądarek i systemów, które nie obsługują ikon SVG (np. Safari pokazywało w karcie samą literę „D”):
+
+| Plik | Rozmiar | Użycie |
+| --- | --- | --- |
+| `favicon.ico` | 48×48 | karta przeglądarki, domyślne `/favicon.ico` |
+| `favicon-32x32.png` | 32×32 | karta przeglądarki |
+| `apple-touch-icon.png` | 180×180, bez zaokrągleń | ekran główny iPhone'a i iPada (iOS sam zaokrągla) |
+| `pwa-192x192.png`, `pwa-512x512.png` | 192, 512 | manifest PWA (`any`) |
+| `maskable-512x512.png` | 512×512, bez zaokrągleń | manifest PWA (`maskable`, Android przycina do swojego kształtu) |
+
+Po zmianie SVG pliki trzeba wygenerować ponownie (macOS): `qlmanage -t -s 1024` renderuje SVG do PNG (dla wersji bez zaokrągleń najpierw usunąć `rx` z tła), `sips -z <rozmiar> <rozmiar>` skaluje, `sips -s format ico` zapisuje `favicon.ico`.
+
 ## Stany przycisków
 
 | Stan | Przycisk główny | Przycisk z obramowaniem | Ołówek przy liczbie |
