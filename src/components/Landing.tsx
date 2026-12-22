@@ -1,22 +1,16 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { analyze, type AnalyzedVerse } from '../rhyme/analyze';
 import { RhymeView } from './RhymeView';
+import { DEMO, MULTIPLICITY } from './landingExamples';
 import { paletteColor } from './palette';
 
 /** A short quote from the song the name comes from; shown with its source only when filled in. */
 const QUOTE = '(…) tu chodzi o flow i o to by było do ryma (…)';
 
-const DEMO = [
-  'Zielona żaba w oknie lubi',
-  'Szeroka lampa w drodze, kubki',
-  'Wesoła mapa, morze, buty',
-  'Melodia, kasa, dobre ruchy',
-];
-
 const STEPS = [
   { title: 'Wpisz albo wklej tekst', text: 'Każda linia to wers, pusta linia oddziela zwrotki.' },
   {
-    title: 'DoRyma słucha samogłosek',
+    title: 'DoRyma analizuje samogłoski',
     text: 'Dzieli wersy na sylaby i porównuje samogłoski w każdej czwórce wersów: na końcach, na początkach i w środku, pilnując akcentów.',
   },
   {
@@ -41,12 +35,6 @@ const FEATURES = [
     title: 'Prywatnie i offline',
     text: 'Analiza działa w Twojej przeglądarce: tekst nie trafia na żaden serwer, a szkic zostaje tylko na tym urządzeniu. Bez konta, działa też offline.',
   },
-];
-
-const MULTIPLICITY = [
-  { syllables: '1–2 sylaby', name: 'pojedynczy', pair: ['wracam na blok', 'robię ten krok'] },
-  { syllables: '3–4 sylaby', name: 'podwójny', pair: ['w mojej głowie', 'w twojej mowie'] },
-  { syllables: '5–6 sylab', name: 'potrójny', pair: ['mamy nowe bity', 'damy nowe hity'] },
 ];
 
 /** A verse colored by the analyzer, without animation. */

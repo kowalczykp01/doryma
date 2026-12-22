@@ -30,10 +30,10 @@ Kolejne sekcje:
 
 1. **Nagłówek:** logo i przycisk **Otwórz aplikację**.
 2. **Hero:** nadtytuł „Rymy wielokrotne w polskim rapie”, tytuł „Zobacz, co się rymuje.”, opis celu aplikacji, przyciski **Pokoloruj swój tekst** (do edytora z zapisanym szkicem) i **Zobacz przykład** (przewija do przykładu i odtwarza animację; nie zmienia szkicu), dopisek „Za darmo, bez konta. Tekst nie opuszcza Twojego urządzenia.”.
-3. **Przykład:** animowany wynik analizy czterech wersów (bez legendy), liczony na żywo przez analizator. Tekst jest własny, nie z piosenki (prawa autorskie), i celowo absurdalny: pokazuje wyłącznie rymy niedokładne. Wszystkie cztery wersy mają ten sam układ samogłosek (`e-o | a | a-a | o-e | u-i`, 9 sylab) i żadnej wspólnej końcówki: `żaba ~ lampa ~ mapa ~ kasa`, `oknie ~ drodze ~ morze ~ dobre`, `lubi ~ kubki ~ buty ~ ruchy`.
-4. **Jak to działa:** 3 kroki (wpisz lub wklej, analiza samogłosek, kolory i legenda).
+3. **Przykład:** animowany wynik analizy czterech wersów (bez legendy), liczony na żywo przez analizator. Tekst jest własny, nie z piosenki (prawa autorskie), i brzmi jak prawdziwa zwrotka: „Nocą piszę, kiedy śpi całe miasto / kawa stygnie, a nad ranem jasno / łapię słowa, zanim zgaśnie światło / nie odpuszczam, chociaż wcale nie łatwo”. Pokazuje rym potrójny przez kilka wyrazów różnych części mowy (`śpi całe miasto ~ nim zgaśnie światło`), rym niedokładny `i` = `y` (`piszę ~ stygnie`), rym podwójny (`ranem jasno`), rym w środku wersu (`łapię`) i rym z luką (`wcale nie łatwo`). Test pilnuje, że analizator nadal tak go koloruje.
+4. **Jak to działa:** 3 kroki (wpisz lub wklej, „DoRyma analizuje samogłoski”, kolory i legenda).
 5. **Co potrafi:** 6 kart (rymy wielokrotne, niedokładne, wymowa w gwiazdkach, liczby, podpowiedzi, prywatnie i offline). Karta „Prywatnie i offline”: analiza w przeglądarce, tekst nie trafia na żaden serwer, szkic tylko na tym urządzeniu, bez konta, działa offline.
-6. **Krotność rymu:** pojedynczy, podwójny, potrójny, każdy z parą wersów pokolorowaną przez analizator.
+6. **Krotność rymu:** pojedynczy, podwójny, potrójny, każdy z parą wersów pokolorowaną przez analizator (`blok ~ krok`, `mojej głowie ~ twojej mowie`, `damy nowe hity ~ zanim złote płyty`). Test pilnuje, że każda para to jeden rym o tej krotności.
 7. **Skąd nazwa?:** jedno zdanie „Nazwa to ukłon w stronę numeru »Do ryma« Dwóch Sławów.” i opcjonalny cytat z utworu (stała `QUOTE` w `Landing.tsx`), wyświetlany z podpisem „Dwa Sławy, »Do ryma«” tylko wtedy, gdy stała nie jest pusta. Cytat wkleja właściciel projektu; tekstu piosenki nie trzymamy w repo bez jego decyzji (prawa autorskie, ADR 0001). Strona nie może sugerować związku aplikacji z zespołem.
 8. **Zakończenie:** „Masz tekst? Sprawdź go.” i **Pokoloruj swój tekst**.
 
